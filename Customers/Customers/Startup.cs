@@ -1,7 +1,12 @@
 using System.Globalization;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
 
 using Customers.Application;
 using Customers.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using Customers.Infrastructure.Persistence;
+
+
 
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -23,10 +28,19 @@ namespace Customers
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
+            var connectionString = Configuration.GetConnectionString("DefaultConnection")
+                                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found in appsettings.json.");
+
+            services.AddDbContext<CustomersContext>(options =>
+                options.UseSqlServer(connectionString)
+                       .EnableSensitiveDataLogging() // optional for debug
+            );
+            
 
             CultureInfo? culture = new("sv-SE");
             CultureInfo.DefaultThreadCurrentCulture = culture;
             CultureInfo.DefaultThreadCurrentUICulture = culture;
+            
 
             services
                 .AddInfrastructure(Configuration)
@@ -66,6 +80,11 @@ namespace Customers
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
+                endpoints.MapGet("/", context =>
+                {
+                    context.Response.Redirect("/swagger");
+                    return System.Threading.Tasks.Task.CompletedTask;
+                });
             });
         }
     }

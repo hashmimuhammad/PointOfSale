@@ -4,6 +4,9 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.EntityFrameworkCore;
+using Payments.Infrastructure.Persistence;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
 
 using Payments.Application;
 using Payments.Infrastructure;
@@ -22,6 +25,15 @@ namespace Payments
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
+            var connectionString = Configuration.GetConnectionString("DefaultConnection")
+                                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found in appsettings.json.");
+
+            services.AddDbContext<PaymentsContext>(options =>
+                options.UseSqlServer(connectionString)
+                       .EnableSensitiveDataLogging() // optional for debug
+            );
+           
+            
             services
                 .AddInfrastructure(Configuration)
                 .AddApplication();
@@ -65,6 +77,11 @@ namespace Payments
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
+                endpoints.MapGet("/", context =>
+                {
+                    context.Response.Redirect("/swagger");
+                    return System.Threading.Tasks.Task.CompletedTask;
+                });
             });
         }
     }

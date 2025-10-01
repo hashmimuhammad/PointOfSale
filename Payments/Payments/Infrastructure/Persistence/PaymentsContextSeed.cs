@@ -15,6 +15,7 @@ namespace Payments.Infrastructure.Persistence
             using var context = scope.ServiceProvider.GetRequiredService<PaymentsContext>();
 
             //await context.Database.EnsureDeletedAsync();
+            
             await context.Database.EnsureCreatedAsync();
 
             await context.SaveChangesAsync();

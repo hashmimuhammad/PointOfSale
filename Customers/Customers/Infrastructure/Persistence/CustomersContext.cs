@@ -97,9 +97,17 @@ namespace Customers.Infrastructure.Persistence
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
-            builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
             base.OnModelCreating(builder);
+            builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
+          
+            // my code
+            builder.Entity<CustomField>()
+                      .HasOne(cf => cf.Definition)
+                      .WithMany()
+                      .HasForeignKey(cf => cf.DefinitionId)
+                      .IsRequired();
         }
     }
 }

@@ -13,6 +13,7 @@ namespace Catalog.Infrastructure.Persistence
 {
     public class CatalogContext : DbContext
     {
+      
         private readonly ICurrentUserService _currentUserService;
         private readonly IDateTime _dateTime;
         //private readonly IDomainEventService _domainEventService;

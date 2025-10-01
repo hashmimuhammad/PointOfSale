@@ -3,12 +3,15 @@ using Marketing.Application;
 using Marketing.Infrastructure;
 
 using MassTransit;
+using Microsoft.EntityFrameworkCore;
+using Marketing.Infrastructure.Persistence;
 
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
 
 namespace Marketing;
 
@@ -24,6 +27,16 @@ public class Startup
     // This method gets called by the runtime. Use this method to add services to the container.
     public void ConfigureServices(IServiceCollection services)
     {
+        var connectionString = Configuration.GetConnectionString("DefaultConnection")
+                                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found in appsettings.json.");
+
+        services.AddDbContext<MarketingContext>(options =>
+            options.UseSqlServer(connectionString)
+                   .EnableSensitiveDataLogging() // optional for debug
+        );
+       
+
+       
         services
             .AddInfrastructure(Configuration)
             .AddApplication();
@@ -75,6 +88,11 @@ public class Startup
         app.UseEndpoints(endpoints =>
         {
             endpoints.MapControllers();
+            endpoints.MapGet("/", context =>
+            {
+                context.Response.Redirect("/swagger");
+                return System.Threading.Tasks.Task.CompletedTask;
+            });
         });
     }
 }

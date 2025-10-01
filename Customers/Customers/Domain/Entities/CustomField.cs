@@ -4,20 +4,40 @@ using Customers.Domain.Common;
 
 namespace Customers.Domain.Entities
 {
+    //public class CustomField : AuditableEntity
+    //{
+    //    public Guid Id { get; set; }
+
+    //    public Person? Person { get; set; }
+
+    //    public Organization? Organization { get; set; }
+
+    //    public CustomFieldDefinition Definition { get; set; } = null!;
+
+    //    public string CustomFieldId { get; set; } = null!;
+
+    //    public string Value { get; set; } = null!;
+    //}
+
     public class CustomField : AuditableEntity
     {
         public Guid Id { get; set; }
 
         public Person? Person { get; set; }
-
         public Organization? Organization { get; set; }
 
+        // Add explicit FK
+        public string DefinitionId { get; set; } = null!;
+
+        // Navigation property
         public CustomFieldDefinition Definition { get; set; } = null!;
 
         public string CustomFieldId { get; set; } = null!;
-
         public string Value { get; set; } = null!;
     }
+
+
+
 
     public class CustomFieldDefinition : AuditableEntity
     {

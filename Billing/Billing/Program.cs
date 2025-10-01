@@ -5,6 +5,8 @@ using Billing;
 using Billing.Application;
 using Billing.Infrastructure;
 using Billing.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
 
 using Catalog.Client;
 
@@ -13,10 +15,16 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddDbContext<BillingContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
 // Add builder.Services to the container.
+
+
 
 CultureInfo? culture = new("sv-SE");
 CultureInfo.DefaultThreadCurrentCulture = culture;
@@ -69,6 +77,11 @@ app.UseAuthorization();
 app.UseEndpoints(endpoints =>
 {
     endpoints.MapControllers();
+    endpoints.MapGet("/", context =>
+    {
+        context.Response.Redirect("/swagger");
+        return System.Threading.Tasks.Task.CompletedTask;
+    });
 });
 
 app.Run();

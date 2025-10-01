@@ -4,6 +4,11 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.EntityFrameworkCore;
+
+using Warehouse.Infrastructure.Persistence;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
+
 
 using Warehouse.Application;
 using Warehouse.Infrastructure;
@@ -22,6 +27,15 @@ namespace Warehouse
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
+            var connectionString = Configuration.GetConnectionString("DefaultConnection")
+                                ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found in appsettings.json.");
+
+            services.AddDbContext<WarehouseContext>(options =>
+                options.UseSqlServer(connectionString)
+                       .EnableSensitiveDataLogging() // optional, only for development/debug
+            );
+           
+
             services
                 .AddInfrastructure(Configuration)
                 .AddApplication();
@@ -65,6 +79,11 @@ namespace Warehouse
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
+                endpoints.MapGet("/", context =>
+                {
+                    context.Response.Redirect("/swagger");
+                    return System.Threading.Tasks.Task.CompletedTask;
+                });
             });
         }
     }

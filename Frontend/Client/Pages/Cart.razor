@@ -138,20 +138,20 @@
                         <tbody>
                             @foreach (CartDiscountDto s in cart.Discounts)
                             {
-        <tr>
-            <td>@s!.Amount?.ToString("c")
-                @(s!.Percent is not null ? (s!.Percent * 100 + "%") : null)
-            </td>
-            <td>
-                @s!.Total?.ToString("c")
-            </td>
-            <td>@s.Description</td>
-            <td><a class="btn btn-outline-secondary" @onclick="async () => await RemoveDiscount(s)" ><i class="oi oi-trash" /></a></td>
-        </tr>}
+                                <tr>
+                                    <td>@s!.Amount?.ToString("c")
+                                        @(s!.Percent is not null ? (s!.Percent * 100 + "%") : null)
+                                    </td>
+                                    <td>
+                                        @s!.Total?.ToString("c")
+                                    </td>
+                                    <td>@s.Description</td>
+                                    <td><a class="btn btn-outline-secondary" @onclick="async () => await RemoveDiscount(s)" ><i class="oi oi-trash" /></a></td>
+                                </tr>}
                         </tbody>
                     </table>
 
-                        <hr />
+                   <hr />
                     }
 
                                                 <dl>
